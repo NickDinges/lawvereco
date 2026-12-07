@@ -112,7 +112,12 @@ async function boot() {
   py = await loadPyodide();
   const embedded = window.LAWVERECO_SOURCES || {};
   for (const [dst, url] of Object.entries(FILES)) {
-    const text = embedded[dst] ?? await (await fetch(url)).text();
+    let text = embedded[dst];
+    if (text === undefined) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`could not load ${url} (HTTP ${r.status}); serve the repository root over HTTP or use the published demo`);
+      text = await r.text();
+    }
     const dir = "/home/pyodide/" + dst.split("/").slice(0, -1).join("/");
     py.FS.mkdirTree(dir);
     py.FS.writeFile("/home/pyodide/" + dst, text);
