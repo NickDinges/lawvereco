@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Nick Dinges
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+  Live demo of lawvereco: runs the unmodified Python library in the browser (Pyodide).
+  Serve the repository root (e.g. GitHub Pages) and open /demo/.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lawvereco – live demo</title>
+<style>
+  :root { color-scheme: light dark;
+    --ink: light-dark(#111827, #f3f4f6); --mute: light-dark(#6b7280, #9ca3af); --line: light-dark(#e5e7eb, #374151);
+    --bg: light-dark(#f9fafb, #0b1220); --card: light-dark(#ffffff, #111a2e);
+    --blue: light-dark(#2563eb, #60a5fa); --amber: #f59e0b; --green: light-dark(#059669, #34d399); --red: light-dark(#dc2626, #f87171); }
+  :root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 24px 8px; max-width:1100px; margin:auto; }
+  h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
+  h1 span { color:var(--mute); font-weight:400; }
+  .lead { color:var(--mute); margin:6px 0 0; max-width:760px; }
+  main { max-width:1100px; margin:auto; padding:16px 24px 40px; display:grid; grid-template-columns: 300px 1fr; gap:20px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card h2 { font-size:15px; margin:0 0 12px; }
+  label { display:block; margin:14px 0 4px; font-weight:600; font-size:14px; }
+  label small { font-weight:400; color:var(--mute); display:block; }
+  input[type=range] { width:100%; min-height:32px; accent-color: var(--blue); }
+  input[type=checkbox] { width:20px; height:20px; accent-color: var(--blue); }
+  .val { float:right; font-variant-numeric: tabular-nums; color:var(--blue); }
+  .switch { display:flex; gap:8px; align-items:center; margin-top:16px; font-weight:600; font-size:14px; }
+  .kpis { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+  @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
+  .scroll { overflow-x:auto; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .kpi b { display:block; font-size:24px; font-variant-numeric: tabular-nums; }
+  .kpi span { color:var(--mute); font-size:13px; }
+  .kpi.good b { color:var(--green); }
+  table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--mute); font-weight:600; }
+  td.num, th.num { text-align:right; }
+  .late { color:var(--red); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns:1fr; } }
+  #status { color:var(--mute); font-size:13px; margin-top:16px; min-height:20px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  footer { max-width:1100px; margin:auto; padding:0 24px 32px; color:var(--mute); font-size:13px; }
+  a { color:var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <h1>lawvereco <span>· live demo</span></h1>
+  <p class="lead">20 bike frames, seven fictitious partners and five orders that compete for the same machines. Move a slider: the library searches all trade-offs between time, cost and reliability and then plans every order against shared capacity – right here in your browser.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Scenario</h2>
+    <label>Rush order due date <span class="val" id="v-rush"></span><small>order A3, €2,000 per day late</small></label>
+    <input type="range" id="rush" min="14" max="30" step="1" value="20">
+    <label>Utilisation of Beta Composites <span class="val" id="v-beta"></span><small>the only carbon-fibre partner</small></label>
+    <input type="range" id="beta" min="0" max="0.9" step="0.05" value="0.3">
+    <label>Utilisation of Gamma Machining <span class="val" id="v-gamma"></span><small>the cheapest aluminium partner</small></label>
+    <input type="range" id="gamma" min="0" max="0.9" step="0.05" value="0.3">
+    <div class="switch"><input type="checkbox" id="eu" checked><label for="eu" style="margin:0">EU-only sourcing</label></div>
+    <div id="status">Loading Python in your browser…</div>
+  </section>
+  <section>
+    <div class="kpis">
+      <div class="kpi"><b id="k-offers">–</b><span>Pareto-optimal offers for one order</span></div>
+      <div class="kpi"><b id="k-naive">–</b><span>naive plan: cost + penalties</span></div>
+      <div class="kpi good"><b id="k-saving">–</b><span>saved by planning together</span></div>
+    </div>
+    <div class="card">
+      <h2>Pareto front for one order of 20 frames <span style="font-weight:400;color:var(--mute)">– every dot is a trade-off no other offer beats in all criteria</span></h2>
+      <div id="chart"></div>
+      <div style="font-size:13px;color:var(--mute)"><span class="dot" style="background:var(--blue)"></span>carbon-fibre tube &nbsp; <span class="dot" style="background:var(--amber)"></span>aluminium tube &nbsp; circle size = reliability</div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Naive: every order takes its fastest offer</h2><div id="naive" class="scroll"></div></div>
+      <div class="card"><h2>Planned: shared capacity, multi-start + local search</h2><div id="planned" class="scroll"></div></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Unmodified Python implementation of <a href="https://github.com/NickDinges/lawvereco">lawvereco</a>, running in <a href="https://pyodide.org">Pyodide</a>. The same library exists with identical results in Rust, Go, C# and PHP. All partners, prices and times are fictitious. © 2026 Nick Dinges · MPL-2.0
+</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const FILES = {
+  "python/lawvereco/__init__.py": "../python/lawvereco/__init__.py",
+  "python/lawvereco/category.py": "../python/lawvereco/category.py",
+  "python/lawvereco/solve.py": "../python/lawvereco/solve.py",
+  "python/lawvereco/plan.py": "../python/lawvereco/plan.py",
+  "python/examples/bike.py": "../python/examples/bike.py",
+  "demo/demo.py": "demo.py",
+};
+const $ = id => document.getElementById(id);
+const eur = x => "€" + Math.round(x).toLocaleString("en-US");
+let py = null, busy = false, pending = false;
+
+async function boot() {
+  py = await loadPyodide();
+  const embedded = window.LAWVERECO_SOURCES || {};
+  for (const [dst, url] of Object.entries(FILES)) {
+    const text = embedded[dst] ?? await (await fetch(url)).text();
+    const dir = "/home/pyodide/" + dst.split("/").slice(0, -1).join("/");
+    py.FS.mkdirTree(dir);
+    py.FS.writeFile("/home/pyodide/" + dst, text);
+  }
+  py.runPython("import sys; sys.path.insert(0, '/home/pyodide/demo')\nimport demo");
+  $("status").textContent = "Ready. Results update when you move a slider.";
+  update();
+}
+
+function params() {
+  return { rush: +$("rush").value, beta: +$("beta").value, gamma: +$("gamma").value, eu: $("eu").checked };
+}
+
+function showLabels() {
+  const p = params();
+  $("v-rush").textContent = "day " + p.rush;
+  $("v-beta").textContent = Math.round(p.beta * 100) + " %";
+  $("v-gamma").textContent = Math.round(p.gamma * 100) + " %";
+}
+
+async function update() {
+  showLabels();
+  if (!py) return;
+  if (busy) { pending = true; return; }
+  busy = true;
+  $("status").textContent = "Computing…";
+  await new Promise(r => setTimeout(r, 10));
+  const p = params(), t0 = performance.now();
+  const res = JSON.parse(py.runPython(`import json; json.dumps(demo.run(${p.rush}, ${p.beta}, ${p.gamma}, ${p.eu ? "True" : "False"}))`));
+  render(res);
+  $("status").textContent = `Solved in ${Math.round(performance.now() - t0)} ms (Python in your browser).`;
+  busy = false;
+  if (pending) { pending = false; update(); }
+}
+
+function render(res) {
+  $("k-offers").textContent = res.offers.length;
+  $("k-naive").textContent = eur(res.naive.objective);
+  $("k-saving").textContent = eur(res.naive.objective - res.planned.objective);
+  $("chart").innerHTML = chart(res.offers);
+  $("naive").innerHTML = table(res.naive);
+  $("planned").innerHTML = table(res.planned);
+}
+
+function chart(offers) {
+  const W = 680, H = 300, L = 70, R = 20, T = 14, B = 40;
+  const xs = offers.map(o => o.days), ys = offers.map(o => o.eur);
+  const x0 = Math.floor(Math.min(...xs) - 0.5), x1 = Math.ceil(Math.max(...xs) + 0.5);
+  const y0 = Math.floor(Math.min(...ys) / 1000 - 0.5) * 1000, y1 = Math.ceil(Math.max(...ys) / 1000 + 0.5) * 1000;
+  const sx = d => L + (d - x0) / (x1 - x0) * (W - L - R), sy = e => H - B - (e - y0) / (y1 - y0) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Pareto front">`;
+  for (let d = x0; d <= x1; d++) s += `<line x1="${sx(d)}" y1="${T}" x2="${sx(d)}" y2="${H - B}" stroke="var(--line)"/><text x="${sx(d)}" y="${H - B + 16}" font-size="11" fill="var(--mute)" text-anchor="middle">${d}</text>`;
+  for (let e = y0; e <= y1; e += 1000) s += `<line x1="${L}" y1="${sy(e)}" x2="${W - R}" y2="${sy(e)}" stroke="var(--line)"/><text x="${L - 8}" y="${sy(e) + 4}" font-size="11" fill="var(--mute)" text-anchor="end">${eur(e)}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" font-size="12" fill="var(--ink)" text-anchor="middle">delivery time in days (left = faster) · cost (down = cheaper)</text>`;
+  for (const o of offers) {
+    const c = o.tube.startsWith("CFRP") ? "var(--blue)" : "var(--amber)", r = 4 + Math.max(0, o.reliability - 0.6) * 40;
+    s += `<circle cx="${sx(o.days)}" cy="${sy(o.eur)}" r="${r}" fill="${c}" fill-opacity=".85" stroke="var(--card)"><title>${o.days.toFixed(1)} days · ${eur(o.eur)} · reliability ${(100 * o.reliability).toFixed(1)} %\nTube: ${o.tube}\nDropout: ${o.dropout}\nAssembly: ${o.site}</title></circle>`;
+  }
+  return s + "</svg>";
+}
+
+function table(plan) {
+  let s = `<table><tr><th>Order</th><th>Tube</th><th class="num">Finish</th><th class="num">Due</th><th class="num">Cost</th></tr>`;
+  for (const r of plan.rows) {
+    if (r.rejected) { s += `<tr><td>${r.order}</td><td colspan="4">rejected</td></tr>`; continue; }
+    const late = r.late > 0.05 ? ` class="num late"` : ` class="num"`;
+    s += `<tr><td>${r.order}</td><td>${r.tube}</td><td${late}>day ${r.finish.toFixed(1)}</td><td class="num">${r.due}</td><td class="num">${eur(r.cost)}</td></tr>`;
+  }
+  return s + `<tr><th colspan="4">Cost + penalties</th><th class="num">${eur(plan.objective)}</th></tr></table>`;
+}
+
+for (const id of ["rush", "beta", "gamma", "eu"]) $(id).addEventListener("input", update);
+showLabels();
+boot().catch(e => { $("status").textContent = "Could not start Python: " + e; });
+</script>
+</body>
+</html>

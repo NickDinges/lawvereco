@@ -1,0 +1,11 @@
+{
+    "name": "nickdinges/lawvereco",
+    "description": "Minimal category theory, Pareto solver and capacity planning for distributed manufacturing",
+    "type": "library",
+    "license": "MPL-2.0",
+    "homepage": "https://github.com/NickDinges/lawvereco",
+    "keywords": ["category theory", "pareto", "scheduling", "supply chain", "optimization"],
+    "authors": [{ "name": "Nick Dinges" }],
+    "require": { "php": ">=8.2" },
+    "autoload": { "files": ["src/autoload.php"] }
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Authors>Nick Dinges</Authors>
+    <Copyright>Copyright (c) 2026 Nick Dinges</Copyright>
+    <PackageLicenseExpression>MPL-2.0</PackageLicenseExpression>
+    <PackageId>Lawvereco</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Minimal category theory, Pareto solver and capacity planning for distributed manufacturing</Description>
+    <PackageTags>category-theory;pareto;scheduling;supply-chain;optimization</PackageTags>
+    <RepositoryUrl>https://github.com/NickDinges/lawvereco</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup><None Include="../README.md" Pack="true" PackagePath="/" /></ItemGroup>
+</Project>

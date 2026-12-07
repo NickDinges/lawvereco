@@ -1,0 +1,76 @@
+Type check 'anodising after inspection' (inspected → surface-finished): <error>
+
+== Constraints (steps 3 + 4) ==
+Tube              excluded:   6 capability,   1 certificate,  30 hand-over (NDA),  39 zone
+Dropout           excluded:   8 capability,   1 certificate,  30 hand-over (NDA),  39 zone
+Bonding jig       excluded:  16 capability,   0 certificate,  36 hand-over (NDA),   0 zone
+
+Search: 113 labels created
+Tube → Delta Finishing: shortest path (Tropical) = 11.7 days, 1 solution; Kpi Pareto front = 4 solutions, fastest 11.7 days
+Assembly site Eta Works          rejected (ISO 9001/NDA missing)
+
+== Pareto front: 8 offers for 20 bike frames ==
+ #  Days      EUR  Rel.  | Tube                    | Dropout                 | Assembly site
+ 1  19.2    10430 78.4% | CFRP @ Beta Composites  | Al @ Alpha Milling      | Delta Finishing
+ 2  20.6     8630 72.4% | Al @ Alpha Milling      | Al @ Alpha Milling      | Delta Finishing
+ 3  21.3     8520 72.3% | Al @ Alpha Milling      | Al @ Gamma Machining    | Delta Finishing
+ 4  21.3    10200 78.3% | CFRP @ Beta Composites  | Al @ Gamma Machining    | Delta Finishing
+ 5  22.4     8430 72.7% | Al @ Alpha Milling      | Al @ Gamma Machining    | Delta Finishing
+ 6  22.4    10110 78.7% | CFRP @ Beta Composites  | Al @ Gamma Machining    | Delta Finishing
+ 7  22.8     7610 72.6% | Al @ Gamma Machining    | Al @ Gamma Machining    | Delta Finishing
+ 8  23.6     7580 73.0% | Al @ Gamma Machining    | Al @ Gamma Machining    | Delta Finishing
+
+Fastest (No. 1):  19.2 days |  10430 € | reliability 78.4 % | bottleneck  40 asm/week
+  Tube              Laminating CFRP tube @ Beta Composites → Inspection (CT + dimensional) @ Delta Finishing
+  Dropout           Milling dropout @ Alpha Milling → Anodising @ Delta Finishing → Inspection (CT + dimensional) @ Delta Finishing
+  Bonding jig       Printing jig (3D) @ Zeta Print
+  Assembly          Bonding @ Delta Finishing → shipped to Customer (pilot)
+
+Cheapest (No. 8):  23.6 days |   7580 € | reliability 73.0 % | bottleneck  30 asm/week
+  Tube              Milling Al tube @ Gamma Machining → Anodising @ Gamma Machining → Inspection (CT + dimensional) @ Delta Finishing
+  Dropout           Milling dropout @ Gamma Machining → Anodising @ Gamma Machining → Inspection (CT + dimensional) @ Delta Finishing
+  Bonding jig       Printing jig (3D) @ Zeta Print
+  Assembly          Bonding @ Delta Finishing → shipped to Customer (pilot)
+  Bundling          220 € saved by combined shipping
+
+Most reliable (No. 6):  22.4 days |  10110 € | reliability 78.7 % | bottleneck  40 asm/week
+  Tube              Laminating CFRP tube @ Beta Composites → Inspection (CT + dimensional) @ Delta Finishing
+  Dropout           Milling dropout @ Gamma Machining → Anodising @ Gamma Machining → Inspection (CT + dimensional) @ Delta Finishing
+  Bonding jig       Printing jig (3D) @ Zeta Print
+  Assembly          Bonding @ Delta Finishing → shipped to Customer (pilot)
+
+
+== Step 7: capacity planning across 5 orders ==
+14 machine groups, maintenance: Beta Composites / Laminating blocked on days 3–10
+  A1 Pilot batch        20 asm, due day 26,  800 €/day late: 8 offers
+  A2 City bikes         30 asm, due day 30,  500 €/day late: 8 offers
+  A3 Rush order         10 asm, due day 20, 2000 €/day late: 7 offers
+  A4 Series             40 asm, due day 42,  300 €/day late: 8 offers
+  A5 Spare parts        15 asm, due day 28,  600 €/day late: 8 offers
+
+Naive (every order picks its fastest offer as if it were alone):
+  Order                Asm    Due  | Tube                    | Assembly site     | finish   late       cost
+  A1 Pilot batch        20     26  | CFRP @ Beta Composites  | Delta Finishing   |  27.6    1.6 d     10430 €
+  A2 City bikes         30     30  | CFRP @ Beta Composites  | Delta Finishing   |  41.5   11.5 d     14210 €
+  A3 Rush order         10     20  | CFRP @ Beta Composites  | Delta Finishing   |  20.1    0.1 d      6650 €
+  A4 Series             40     42  | CFRP @ Beta Composites  | Delta Finishing   |  54.0   12.0 d     17990 €
+  A5 Spare parts        15     28  | CFRP @ Beta Composites  | Delta Finishing   |  31.1    3.1 d      8540 €
+  Total: cost 57820 €, lateness 28.3 days, penalties 12650 €, objective 70470 €
+
+Planned (multi-start heuristic + local search, shared capacities):
+  Order                Asm    Due  | Tube                    | Assembly site     | finish   late       cost
+  A1 Pilot batch        20     26  | CFRP @ Beta Composites  | Delta Finishing   |  25.8    0.0 d     10430 €
+  A2 City bikes         30     30  | CFRP @ Beta Composites  | Delta Finishing   |  36.9    6.9 d     14210 €
+  A3 Rush order         10     20  | Al @ Alpha Milling      | Delta Finishing   |  19.3    0.0 d      5600 €
+  A4 Series             40     42  | Al @ Alpha Milling      | Delta Finishing   |  51.0    9.0 d     14090 €
+  A5 Spare parts        15     28  | Al @ Gamma Machining    | Delta Finishing   |  29.9    1.9 d      6305 €
+  Total: cost 50635 €, lateness 17.9 days, penalties 7342 €, objective 57977 €
+  Savings vs. naive: 12493 €
+
+Machine-group utilisation on days 0–30 (planned):
+  Alpha Milling / Milling                 86.7 %
+  Gamma Machining / Milling               70.8 %
+  Beta Composites / Laminating            54.3 %
+  Delta Finishing / Assembly              38.5 %
+  Delta Finishing / Inspection            17.5 %
+  Gamma Machining / Anodising             16.7 %

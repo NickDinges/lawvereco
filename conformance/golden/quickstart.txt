@@ -1,0 +1,8 @@
+A) 3 hours, then 1 hour = 0 hours (12 o'clock = 0)
+A) Functor ok: 3 hours is odd
+B) Offer: 5 days, 500 €
+B) Offer: 9 days, 310 €
+B) Shortest path: 5 days
+C) Order X: own mill, finished on day 7, late by 3 days
+C) Order Y: own mill, finished on day 3, late by 0 days
+C) Total cost incl. penalties: 2100 €

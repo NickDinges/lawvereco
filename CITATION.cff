@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "lawvereco: composable supply-chain trade-offs with category theory"
+abstract: "Minimal category theory, a multi-criteria Pareto solver and a capacity planner for distributed manufacturing, with identical implementations in Rust, Go, C#, Python and PHP."
+type: software
+authors:
+  - family-names: Dinges
+    given-names: Nick
+version: 0.1.0
+date-released: "2026-12-07"
+license: MPL-2.0
+repository-code: "https://github.com/NickDinges/lawvereco"
+keywords:
+  - category theory
+  - co-design
+  - pareto front
+  - supply chain
+  - scheduling
