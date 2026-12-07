@@ -327,6 +327,8 @@ impl Category {
         v
     }
 
+    // `as_chunks` would need Rust 1.88; the crate supports 1.85.
+    #[allow(unknown_lints, clippy::chunks_exact_to_as_chunks)]
     fn stored_triples(&self) -> impl Iterator<Item = [u32; 3]> + '_ {
         self.buf[self.tbase()..]
             .chunks_exact(3)
