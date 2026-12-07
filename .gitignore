@@ -1,0 +1,20 @@
+# Rust
+target/
+# .NET
+bin/
+obj/
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+build/
+dist/
+# PHP
+vendor/
+composer.lock
+# Node (demo tooling)
+node_modules/
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

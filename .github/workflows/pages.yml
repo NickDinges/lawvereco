@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Nick Dinges
+#
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Publishes the browser demo to GitHub Pages: https://nickdinges.github.io/lawvereco/demo/
+# One-time setup: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Smoke-test the demo model
+        run: python3 -c "import sys; sys.path[:0]=['python','python/examples','demo']; import demo; r=demo.run(); assert r['offers'] and r['planned']"
+      - name: Build site
+        run: |
+          mkdir -p _site/demo
+          python3 demo/build_standalone.py _site/demo/index.html
+          cp docs/assets/pareto.svg _site/
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en"><head><meta charset="utf-8"><title>lawvereco</title>
+          <meta http-equiv="refresh" content="0; url=demo/"></head>
+          <body><a href="demo/">lawvereco live demo</a></body></html>
+          HTML
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

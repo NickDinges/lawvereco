@@ -1,0 +1,13 @@
+[package]
+name = "lawvereco"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+authors = ["Nick Dinges"]
+description = "Minimal category theory, Pareto solver and capacity planning for distributed manufacturing"
+repository = "https://github.com/NickDinges/lawvereco"
+readme = "README.md"
+keywords = ["category-theory", "pareto", "scheduling", "supply-chain", "optimization"]
+categories = ["mathematics", "algorithms", "science"]
+
+[dependencies]
